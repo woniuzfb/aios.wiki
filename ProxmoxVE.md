@@ -7,7 +7,7 @@
 * 在虚拟机伪装显卡只要在虚拟机配置文件添加 `args: -device 'vfio-pci,sysfsdev=/sys/bus/mdev/devices/[UUID],display=off,id=hostpci0.0,bus=ich9-pcie-port-1,addr=0x0.0,x-pci-vendor-id=0x10de,x-pci-device-id=[PCI-ID],x-pci-sub-vendor-id=0x10de,x-pci-sub-device-id=0x11A0' -uuid [UUID]`
 UUID 随机的可以, pve 下安装 uuid-runtime, 然后使用 uuidgen 就能生成 UUID. 最重要的是 [PCI-ID], 这是伪装其他显卡的关键, 以 1080Ti 为例, 我们可以在 [这里](https://envytools.readthedocs.io/en/latest/hw/pciid.html) 查到你的显卡的 pci-id, 然后伪装成其他 Quadro P6000(0x1b30) 或者 Tesla P40(0x1b38), 这里的情况下选择 0x1b30
 * 我们还需要在 host 控制 mdev, 我们用 [mdevctl](https://github.com/mdevctl/mdevctl) , 安装很方便, 看下面
-* 最后要考虑的是版本问题, 包括 host 下 Grid vGPU 驱动版本和虚拟机内驱动版本. Proxmox VE 7 下我已经测试过了最合适的是 460.32.04 版本, 这个版本可以完美通过 mdevctl 控制. nvidia 限制了 host 驱动版本和虚拟机内驱动版本的关系, 简单的说就是如果 host 版本是 460.32.04, 虚拟机内的驱动你只能安装 460~462(可能不包含462) 版本的驱动, 否则你在 /var/log/syslog 里看到 nvidia-vgpu-mgr 输出 虚拟机内驱动版本太新或者太旧的错误信息
+* 最后要考虑的是版本问题, 包括 host 下 Grid vGPU 驱动版本和虚拟机内驱动版本. Proxmox VE 7 下我已经测试过了最合适的是 460.32.04 版本, 这个版本可以完美通过 mdevctl 控制. nvidia 限制了 host 驱动版本和虚拟机内驱动版本的关系, 简单的说就是如果 host 版本是 460.32.04, 虚拟机内的驱动你只能安装 460~462(可能不包含462) 版本的驱动, 注意驱动下载链接一定不含 **dch** 字样, 应该是[这样](https://cn.download.nvidia.com/Windows/Quadro_Certified/460.89/460.89-quadro-rtx-desktop-notebook-win10-64bit-international-whql.exe), 别下载错了. 否则你在 /var/log/syslog 里看到 nvidia-vgpu-mgr 输出 虚拟机内驱动版本太新或者太旧的错误信息
 
 ***
 
