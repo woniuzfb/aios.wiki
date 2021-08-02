@@ -127,7 +127,7 @@ sh NVIDIA-Linux-x86_64-460.32.04-vgpu-kvm.run -x
 
 cd NVIDIA-Linux-x86_64-460.32.04-vgpu-kvm
 
-patch -p0 < ../460.32.04.patch
+patch -p1 < ../460.32.04.patch
 
 ./nvidia-installer --dkms
 
