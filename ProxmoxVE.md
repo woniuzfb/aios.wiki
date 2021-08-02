@@ -95,7 +95,7 @@ reboot
 > 上传 [cvgpu.c](https://gist.github.com/HiFiPhile/b3267ce1e93f15642ce3943db6e60776) 到 pve 的 /root/ 目录
 
 ```
-apt install dkms python3 python3-pip git uuid-runtime
+apt install dkms python3 python3-pip git uuid-runtime patchelf
 
 pip install frida
 
