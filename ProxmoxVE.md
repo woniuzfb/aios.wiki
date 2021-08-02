@@ -26,7 +26,7 @@ apt search pve-headers # 搜索最新版本的 pve-headers, 比如当前 pve-hea
 apt install pve-headers-5.11.22-3-pve
 ```
 
-2. 如果 system-boot 启动的 (有 /etc/kernel/cmdline 文件存在)
+2. 如果 systemd-boot 启动的 (有 /etc/kernel/cmdline 文件存在)
 
 > i915.enable_gvt=1 是顺便添加, 用于 intel 核显 GVT-g 直通, 你可以省略
 
