@@ -150,6 +150,8 @@ reboot
 
 7. 修改 `/etc/pve/qemu-server/100.conf` 在第一行插入
 
+> 100 是你的虚拟机 ID
+
 > [UUID] (2个地方) 换成 uuidgen 输出的内容, 比如 c8e2ebf4-250a-4278-be9f-a45e3a8c45b2
 
 > [PCI-ID] 换成你想要伪装的(怎么知道? 看最上面的 概念说明)
