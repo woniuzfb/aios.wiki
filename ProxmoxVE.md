@@ -119,6 +119,8 @@ cargo build
 
 make install
 
+cp -f 60-mdevctl.rules /lib/udev/rules.d/
+
 cd ~
 
 gcc -fPIC -shared -o cvgpu.o cvgpu.c
