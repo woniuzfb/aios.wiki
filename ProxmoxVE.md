@@ -60,24 +60,24 @@ update-grub
 3. 
 
 ```
-echo '
+cat >> /etc/modules << EOF
 kvmgt
 vfio
 vfio_iommu_type1
 vfio_pci
 vfio_virqfd
-' >> /etc/modules
+EOF
 
-echo 'options kvm ignore_msrs=1 report_ignored_msrs=0' > /etc/modprobe.d/kvm.conf
+echo 'options kvm ignore_msrs=1 report_ignored_msrs=0' >> /etc/modprobe.d/kvm.conf
 
-echo '
+cat >> /etc/modprobe.d/nvidia.conf << EOF
 blacklist snd_hda_intel
 blacklist snd_hda_codec_hdmi
 blacklist i915
 blacklist radeon
 blacklist nouveau
 options nouveau modeset=0
-' > /etc/modprobe.d/nvidia.conf
+EOF
 
 update-initramfs -u -k all
 
