@@ -18,12 +18,10 @@ UUID 随机的可以, pve 下安装 uuid-runtime, 然后使用 uuidgen 就能生
 > 你**可能**需要先升级 bios
 
 ```
+apt install pve-headers
 apt update
 apt upgrade
 reboot
-
-apt search pve-headers # 搜索最新版本的 pve-headers, 比如当前 pve-headers-5.11.22-3-pve
-apt install pve-headers-5.11.22-3-pve
 ```
 
 2. 如果 systemd-boot 启动的 (有 /etc/kernel/cmdline 文件存在)
@@ -141,7 +139,7 @@ reboot
 
 5. 重启后确定 `mdevctl types` 能看到很多 vGPU 配置后, 新建虚拟机(win10 为例)
 
-* 不要选开机启动, 安装的 iso 镜像设置好(当然安装你的情况设置)
+* 不要选开机启动, 安装的 iso 镜像设置好(当然按照你的情况设置), 类别选 windows
 * BIOS 选择 OVMF(UEFI), 存储选好, 机器(machine) 选 q35
 * 硬盘只要改个 '磁盘大小', CPU 核数设置好, 内存设置好, 网络默认不要动
 * 其他设置均默认即可
