@@ -93,7 +93,7 @@ reboot
 > 上传 [cvgpu.c](https://gist.github.com/HiFiPhile/b3267ce1e93f15642ce3943db6e60776) 到 pve 的 /root/ 目录
 
 ```
-apt install dkms python3 python3-pip git uuid-runtime patchelf
+apt install dkms python3 python3-pip git uuid-runtime patchelf mdevctl
 
 pip install frida
 
@@ -106,18 +106,6 @@ sed -i 's/#if 0/#if 1/' vgpu_unlock/vgpu_unlock_hooks.c
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 source $HOME/.cargo/env
-
-cd ~
-
-git clone https://github.com/mdevctl/mdevctl
-
-cd mdevctl
-
-cargo build
-
-make install
-
-cp -f 60-mdevctl.rules /lib/udev/rules.d/
 
 cd ~
 
