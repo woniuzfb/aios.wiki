@@ -158,10 +158,8 @@ mdevctl start -u [UUID] -p 0000:01:00.0 --type nvidia-49
 qm start 100
 ```
 
-9. 最好在驱动安装完成后开启 RDP, 然后重启完成
+9. 驱动安装完成后, windows 设置里电源休眠改为从不, 然后可以选择开启 RDP 或者用 [parsec](https://parsec.app/) + [VB-Cable](https://vb-audio.com/Cable/) + [rtss](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html), 重启完成, 通过 RDP(硬解需要另外设置) 或者 parsec 连接虚拟机
 
 10. 关闭虚拟机后可以执行 `mdevctl stop -u [UUID]`, 再开虚拟机之前执行 `mdevctl start -u [UUID] -p 0000:01:00.0 --type nvidia-49`, 如果要开机自动打开, 可以执行 `mdevctl define --auto -u [UUID]`
 
 11. 监控 vGPU 执行命令 `nvidia-smi -l 1` 每一秒刷新状态
-
-12. 除了 RDP, 你可以选择 [parsec](https://parsec.app/) + [VB-Cable](https://vb-audio.com/Cable/) + [rtss](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html)
