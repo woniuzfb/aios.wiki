@@ -18,9 +18,9 @@ UUID 随机的可以, pve 下安装 uuid-runtime, 然后使用 uuidgen 就能生
 > 你**可能**需要先升级 bios
 
 ```
-apt install pve-headers
 apt update
 apt upgrade
+apt install pve-headers
 reboot
 ```
 
