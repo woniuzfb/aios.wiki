@@ -19,7 +19,7 @@ LAN 设置 - DHCP 服务器 - DHCP 选项  - 添加 `6,192.168.2.1` 和 `3,192.1
 * 只需要设置 LAN 口, 关闭 IPv6 即可. 
 * 关键问题 LAN 口 DNS 设置什么? 指定 dns 可以设置为主路由 IP. 
 当然如果你用的是一键脚本, host(Armbian/PVE) 都安装了 dnscrypt proxy, 所以你可以指定为 host 的 IP
-* 如果你的 host(Armbian/PVE) DNS 指定的是主路由 IP, 设置就到此为止. 如果 DNS 指定的是旁路由(你可能因为需要在 host 访问外网) IP, 这时候就需要注意 DNS 查询死循环的情况. 旁路由中的 v2ray 需要添加`额外的直连列表` IP, 比如一键脚本使用的 dnscrypt proxy 服务器是 dns.alidns.com, 你就要添加 IP `223.5.5.5` `223.6.6.6`, 你可以使用命令 `resolveip dns.alidns.com` 获得这些 IP
+* 如果你的 host(Armbian/PVE) 网关指定的是主路由 IP, 设置就到此为止. 如果 host 网关指定的是旁路由(你可能因为需要在 host 访问外网) IP, 这时候就需要注意 DNS 查询死循环的情况. 旁路由中的 v2ray 需要添加`额外的直连列表` IP, 比如一键脚本使用的 dnscrypt proxy 服务器是 dns.alidns.com, 你就要添加 IP `223.5.5.5` `223.6.6.6`, 你可以使用命令 `resolveip dns.alidns.com` 获得这些 IP
 
 ***
 
