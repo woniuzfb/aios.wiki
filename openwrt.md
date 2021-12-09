@@ -291,3 +291,33 @@ LAN 设置 - DHCP 服务器 - DHCP 选项  - 添加 `6,192.168.2.1` 和 `3,192.1
 ### 3.2 艰难设置(不推荐)
 
 * DHCP 只是负责内网 ip 发放, 与网关、NAT 无关, 即使将旁路由设为 DHCP 服务器, NAT 转换也是主路由的工作, IPv6 也设置麻烦, 尤其是主路由下有多个二级路由, 旁路由接的是二级路由的情况, IPv6 在旁路由内的设置更是复杂
+
+## 4. 硬路由 dnscrypt-proxy 配置
+
+> Armbian 或者 PVE 如果使用的是[一键脚本](https://github.com/woniuzfb/iptv), 不用往下看了, 因为 dnscrypt-proxy 都安装在了 host 了
+
+```
+opkg update
+opkg install dnscrypt-proxy2
+
+/etc/init.d/dnsmasq stop
+uci set dhcp.@dnsmasq[0].noresolv="1"
+uci -q delete dhcp.@dnsmasq[0].server
+uci add_list dhcp.@dnsmasq[0].server="127.0.0.53"
+uci commit dhcp
+/etc/init.d/dnsmasq start
+
+cd /etc/dnscrypt-proxy2/
+sed -i "0,/.*\[static\..*/s//\[static\.\'alidns-doh-fix\'\]/" dnscrypt-proxy.toml
+sed -i "0,/.*stamp = .*/s//stamp = \'sdns:\/\/AgAAAAAAAAAAACCY49XlNq8pWM0vfxT3BO9KJ20l4zzWXy5l9eTycnwTMA5kbnMuYWxpZG5zLmNvbQovZG5zLXF1ZXJ5\'/" dnscrypt-proxy.toml
+sed -i "0,/.*server_names = \[.*/s//server_names = ['dnspod-doh','alidns-doh-fix']/" dnscrypt-proxy.toml
+sed -i "0,/^listen_addresses = .*/s//listen_addresses = ['127.0.0.53:53']/" dnscrypt-proxy.toml
+sed -i "0,/.*require_dnssec = .*/s//require_dnssec = true/" dnscrypt-proxy.toml
+sed -i "0,/.*bootstrap_resolvers =.*/s//bootstrap_resolvers = ['114.114.114.114:53', '8.8.8.8:53']/" dnscrypt-proxy.toml
+sed -i "0,/.*netprobe_address =.*/s//netprobe_address = '114.114.114.114:53'/" dnscrypt-proxy.toml
+
+# 如果要屏蔽 ipv6 dns 查询
+sed -i "0,/.*block_ipv6 = .*/s//block_ipv6 = true/" dnscrypt-proxy.toml
+
+reboot
+```
