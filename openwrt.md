@@ -121,9 +121,150 @@ reboot
 
 ***
 
-## 2. Armbian or PVE openwrt 旁路由配置
+## 2. PVE 虚拟机下 x86 openwrt 扩容和升级步骤
 
-### 2.1 推荐设置
+### 2.1 扩容
+
+> ext4-combined(-efi) 先在 PVE 后台虚拟机硬件配置将硬盘大小增大, 重启虚拟机
+
+```
+opkg update
+opkg install fdisk tune2fs resize2fs
+
+fdisk /dev/sda
+依次输入命令:
+p
+d
+2
+n
+p
+2
+33792
+N
+w
+
+fdisk /dev/sda
+依次输入命令:
+i
+2
+
+记下输出的 /dev/sda2 UUID
+
+如果有 /boot 目录检查 /boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致
+
+如果没有 /boot 目录, 执行命令
+mkdir /boot
+mount /dev/sda1 /boot
+并检查 /boot/boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致
+
+如果不一致(2处) 都要换成 /dev/sda2 UUID, 否则重启后无法再连接
+
+然后执行命令, 有提示就按回车键
+mount -o remount,ro /
+tune2fs -O^resize_inode /dev/sda2
+fsck.ext4 /dev/sda2
+e2fsck -f /dev/sda2
+reboot
+
+重新连接后执行
+resize2fs /dev/sda2
+```
+
+### 2.2 升级
+
+> 参考[文档](https://openwrt.org/docs/guide-user/installation/openwrt_x86#extracting_boot_partition_image)
+
+> 先新建虚拟机快照, 以防出错
+
+> 在 `系统` - `备份/升级` 保存下载配置, 你可以重新新建虚拟机安装新版本 openwrt, 或者按下面步骤升级, 简单一点点, 升级还是会删除所有配置文件, 记得先保存配置!
+
+> 从 ext4-combined.img.gz 中提取 boot.img, 可以插一块 U 盘到 mac 上
+
+```
+
+diskutil list
+# 看到 U 盘是 /dev/disk2
+diskutil unmountDisk /dev/disk2
+gzip -d openwrt-xx.xx.x-x86-64-generic-ext4-combined.img.gz
+sudo dd if=openwrt-xx.xx.x-x86-64-generic-ext4-combined.img of=/dev/rdisk2 bs=1m
+
+sudo dd if=/dev/disk2s1 of=boot.img
+```
+
+> 在 PVE 后台虚拟机硬件配置里一个 1G 硬盘
+
+```
+# 你应该看到有 /dev/sdb
+fdisk -l
+
+
+mkdir /mnt/sdb
+mkfs.ext4 /dev/sdb
+mount /dev/sdb /mnt/sdb
+cd /mnt/sdb
+
+上传上面得到的 boot.img 到虚拟机 /mnt/sdb 下
+上传 openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img.gz 到虚拟机 /mnt/sdb 下
+
+fdisk /dev/sda
+依此输入命令:
+i
+2
+
+记下输出的 /dev/sda2 的 UUID
+
+执行命令
+dd if=boot.img of=/dev/sda1
+
+如果有 /boot/ 目录, 查看 /boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致
+
+如果没有 /boot/ 目录, 执行命令
+mount /dev/sda1 /boot
+并查看 /boot/boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致, 否则无法再连接
+
+如果不一致(2处)修改成 /dev/sda2 的 UUID
+
+然后执行
+gzip -d openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img.gz
+dd if=openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img of=/dev/sda2
+
+reboot
+
+默认网关又变成 192.168.1.1
+访问后台恢复之前保存的配置
+
+如果以前扩容过硬盘, 还需按下面设置
+opkg update
+opkg install fdisk tune2fs resize2fs
+
+fdisk /dev/sda
+依次输入命令:
+p
+d
+2
+n
+p
+2
+33792
+N
+w
+
+然后执行命令, 有提示就按回车键
+mount -o remount,ro /
+tune2fs -O^resize_inode /dev/sda2
+fsck.ext4 /dev/sda2
+e2fsck -f /dev/sda2
+reboot
+
+重新连接后执行
+resize2fs /dev/sda2
+```
+
+***
+
+## 3. Armbian or PVE openwrt 旁路由配置
+
+### 3.1 推荐设置
 
 * 旁路由(openwrt)尽量不改变当前网络拓扑, 完全没必要将 DHCP 服务器设置在旁路由上, 这很关键, IPv6 设置也简单很多
 * 在主路由 DHCP 设置中, 将默认网关和dns设置为旁路由地址, 在旁路由中将网关设置为主路由地址即可
@@ -132,21 +273,21 @@ reboot
 
 具体到不同的主路由
 
-#### Merlin 主路由
+> Merlin 主路由
 
 高级设置 - 内部网络(LAN) - `默认网关` 和 `DNS server 1` 修改成旁路由地址. IPv6 设置选择类型 Native
 
-#### Openwrt 主路由
+> Openwrt 主路由
 
 LAN 设置 - DHCP 服务器 - DHCP 选项  - 添加 `6,192.168.2.1` 和 `3,192.168.2.1` 这两项(指定dns和网关的意思), 192.168.2.1 替换成你的旁路由地址. IPv6 设置 默认即可
 
-#### 旁路由(openwrt)
+> 旁路由(openwrt)
 
 * 只需要设置 LAN 口, 关闭 IPv6 即可. 
 * 关键问题 LAN 口 DNS 设置什么? 指定 dns 可以设置为主路由 IP. 
 当然如果你用的是一键脚本, host(Armbian/PVE) 都安装了 dnscrypt proxy, 所以你可以指定为 host 的 IP
 * 如果你的 host(Armbian/PVE) 网关指定的是主路由 IP, 设置就到此为止. 如果 host 网关指定的是旁路由(你可能因为需要在 host 访问外网) IP, 这时候就需要注意 DNS 查询死循环的情况. 旁路由中的 v2ray 需要添加`额外的直连列表` IP, 比如一键脚本使用的 dnscrypt proxy 服务器是 dns.alidns.com, 你就要添加 IP `223.5.5.5` `223.6.6.6`, 你可以使用命令 `resolveip dns.alidns.com` 获得这些 IP
 
-### 2.2 艰难设置(不推荐)
+### 3.2 艰难设置(不推荐)
 
 * DHCP 只是负责内网 ip 发放, 与网关、NAT 无关, 即使将旁路由设为 DHCP 服务器, NAT 转换也是主路由的工作, IPv6 也设置麻烦, 尤其是主路由下有多个二级路由, 旁路由接的是二级路由的情况, IPv6 在旁路由内的设置更是复杂
