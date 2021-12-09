@@ -294,7 +294,7 @@ LAN 设置 - DHCP 服务器 - DHCP 选项  - 添加 `6,192.168.2.1` 和 `3,192.1
 
 ## 4. 硬路由 dnscrypt-proxy 配置
 
-> Armbian 或者 PVE 如果使用的是[一键脚本](https://github.com/woniuzfb/iptv), 不用往下看了, 因为 dnscrypt-proxy 都安装在了 host 了
+> Armbian 或者 PVE 如果使用的是[一键脚本](https://github.com/woniuzfb/iptv), 不用往下看了, 因为 dnscrypt-proxy 都安装在了 host
 
 ```
 opkg update
