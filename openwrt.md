@@ -117,6 +117,8 @@ reboot
 
 * `batctl o` 和 `batctl n` 就能看到生效了
 
+* 提示: 如何连接各个节点路由器来修改配置? 将节点路由器的 lan 口连接主路由的一个 lan 口, 然后在主路由网络中可以查到节点路由器的 IP 地址
+
 ***
 
 ## 2. Armbian or PVE openwrt 旁路由配置
