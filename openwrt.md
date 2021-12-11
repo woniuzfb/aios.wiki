@@ -94,7 +94,7 @@ uci del wireless.radio1.disabled
 uci set wireless.radio1.country='US'
 uci set wireless.radio1.channel='149'
 uci set wireless.radio1.cell_density='0'
-uci set wireless.default_radio1.ssid='12345678-5G'
+uci set wireless.default_radio1.ssid='mesh-5G'
 uci set wireless.default_radio1.encryption='psk2+ccmp'
 uci set wireless.default_radio1.key='12345678'
 
