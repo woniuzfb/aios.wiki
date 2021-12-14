@@ -10,7 +10,7 @@
 
 参考 [文档](https://openwrt.org/docs/guide-user/network/wifi/mesh/batman)
 
-这里用命令行设置 主路由和扩展路由, 几分钟设置完
+这里用命令行设置 主路由和各结点路由, 几分钟设置完
 
 ```
 # 设置路由名称, 用于区分
@@ -42,11 +42,13 @@ uci commit
 reload_config
 
 # 如果更改了网关你可能需要重新连接路由器
-
 ```
 
 ```
-# 注意: batman 要求主路由和所有 mesh 结点路由的无线通道等各项参数相同. 假设 5G无线是 radio1 (路由器刷完 openwrt, 5G 无线可能是 radio0 或 radio1, 你可以到后台看 5G 无线是第一个还是第二个, r6220 是默认 5G 无线 radio1), 名称设置为 `mesh-5G`, 密码是 12345678, 通道选择 149, 按需修改
+# 注意: batman 要求主路由和所有 mesh 结点路由的无线通道等各项参数相同. 
+假设 5G无线是 radio1 (路由器刷完 openwrt, 5G 无线可能是 radio0 或 radio1, 
+你可以到后台看 5G 无线是第一个还是第二个, 
+r6220 是默认 5G 无线 radio1), 名称设置为 `mesh-5G`, 密码是 12345678, 通道选择 149, 按需修改
 
 # 下面这些行都要在主路由和 mesh 节点路由设置
 opkg update
@@ -102,7 +104,7 @@ uci commit
 reload_config
 reboot
 
-# 上面面这些行都要在主路由和 mesh 节点路由设置
+# 上面这些行都要在主路由和 mesh 节点路由设置
 
 # 下面面这些行只在 mesh 节点路由设置
 uci set dhcp.lan.ignore='1'
@@ -181,7 +183,6 @@ resize2fs /dev/sda2
 > 从 ext4-combined.img.gz 中提取 boot.img, 可以插一块 U 盘到 mac 上
 
 ```
-
 diskutil list
 # 看到 U 盘是 /dev/disk2
 diskutil unmountDisk /dev/disk2
@@ -191,12 +192,11 @@ sudo dd if=openwrt-xx.xx.x-x86-64-generic-ext4-combined.img of=/dev/rdisk2 bs=1m
 sudo dd if=/dev/disk2s1 of=boot.img
 ```
 
-> 在 PVE 后台虚拟机硬件配置里一个 1G 硬盘
+> 在 PVE 后台虚拟机硬件配置增加一块 1G 硬盘
 
 ```
 # 你应该看到有 /dev/sdb
 fdisk -l
-
 
 mkdir /mnt/sdb
 mkfs.ext4 /dev/sdb
@@ -220,9 +220,9 @@ dd if=boot.img of=/dev/sda1
 
 如果没有 /boot/ 目录, 执行命令
 mount /dev/sda1 /boot
-并查看 /boot/boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致, 否则无法再连接
+并查看 /boot/boot/grub/grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致
 
-如果不一致(2处)修改成 /dev/sda2 的 UUID
+如果不一致(2处)修改成 /dev/sda2 的 UUID, 否则无法再连接
 
 然后执行
 gzip -d openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img.gz
