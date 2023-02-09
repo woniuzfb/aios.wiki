@@ -228,7 +228,7 @@ mount /dev/sda1 /boot
 gzip -d openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img.gz
 dd if=openwrt-xx.xx.x-x86-64-generic-ext4-rootfs.img of=/dev/sda2
 
-reboot
+reboot(pve 后台强制关虚拟机重启)
 
 默认网关又变成 192.168.1.1
 访问后台恢复之前保存的配置
@@ -243,17 +243,22 @@ p
 d
 2
 n
-p
 2
 33792
+回车
 N
+i
+2
 w
+
+重新校对 grub.cfg 中 UUID 是否和 /dev/sda2 UUID 一致, 否则无法重连
 
 然后执行命令, 有提示就按回车键
 mount -o remount,ro /
 tune2fs -O^resize_inode /dev/sda2
 fsck.ext4 /dev/sda2
 e2fsck -f /dev/sda2
+
 reboot
 
 重新连接后执行
